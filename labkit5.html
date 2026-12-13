@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabKit | Liquid Glass Equipment Management</title>
+
+<style>
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.56);
+  --glass-bg-strong: rgba(255, 255, 255, 0.74);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.36);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-border-soft: rgba(255, 255, 255, 0.45);
+  --glass-shadow:
+    0 20px 45px -15px rgba(15, 23, 42, 0.14),
+    0 4px 14px -4px rgba(37, 99, 235, 0.08),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.35);
+  --glass-shadow-hover:
+    0 26px 56px -14px rgba(15, 23, 42, 0.2),
+    0 8px 20px -4px rgba(37, 99, 235, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.45);
+  --sidebar-glass: rgba(13, 23, 45, 0.76);
+  --sidebar-border: rgba(255, 255, 255, 0.16);
+  --header-bg: rgba(255, 255, 255, 0.62);
+  --header-chip-bg: rgba(255, 255, 255, 0.52);
+  --control-bg: rgba(255, 255, 255, 0.68);
+  --control-focus-bg: rgba(255, 255, 255, 0.92);
+  --control-border: rgba(255, 255, 255, 0.78);
+  --th-bg: rgba(255, 255, 255, 0.58);
+  --row-hover: rgba(255, 255, 255, 0.45);
+  --row-border: rgba(148, 163, 184, 0.22);
+  --modal-backdrop: rgba(15, 23, 42, 0.34);
+  --modal-surface: rgba(255, 255, 255, 0.78);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --stat-num-grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  --body-bg:
+    radial-gradient(circle at 12% 14%, rgba(96, 165, 250, 0.38), transparent 42%),
+    radial-gradient(circle at 86% 18%, rgba(56, 189, 248, 0.32), transparent 40%),
+    radial-gradient(circle at 74% 84%, rgba(129, 140, 248, 0.28), transparent 45%),
+    radial-gradient(circle at 24% 86%, rgba(45, 212, 191, 0.24), transparent 42%),
+    linear-gradient(135deg, #e8f0fe 0%, #f4f7fb 48%, #e9eef8 100%);
+  --orb-1: radial-gradient(circle, rgba(59, 130, 246, 0.28), rgba(147, 197, 253, 0.08));
+  --orb-2: radial-gradient(circle, rgba(14, 165, 233, 0.24), rgba(167, 243, 208, 0.08));
+  --accent: #2563eb;
+  --grid-line: rgba(148, 163, 184, 0.24);
+  --track-bg: rgba(148, 163, 184, 0.16);
+  --blur-main: blur(22px) saturate(165%);
+  --blur-heavy: blur(28px) saturate(180%);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.dark-glass {
+  --glass-bg: rgba(17, 26, 46, 0.58);
+  --glass-bg-strong: rgba(23, 35, 62, 0.76);
+  --glass-bg-subtle: rgba(15, 23, 42, 0.44);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-soft: rgba(255, 255, 255, 0.11);
+  --glass-shadow:
+    0 22px 48px -14px rgba(2, 6, 23, 0.65),
+    0 6px 18px -4px rgba(56, 189, 248, 0.12),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.06);
+  --glass-shadow-hover:
+    0 28px 60px -12px rgba(2, 6, 23, 0.78),
+    0 10px 24px -4px rgba(96, 165, 250, 0.22),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.08);
+  --sidebar-glass: rgba(8, 14, 28, 0.78);
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --header-bg: rgba(12, 20, 38, 0.66);
+  --header-chip-bg: rgba(255, 255, 255, 0.08);
+  --control-bg: rgba(15, 23, 42, 0.62);
+  --control-focus-bg: rgba(22, 33, 58, 0.88);
+  --control-border: rgba(255, 255, 255, 0.2);
+  --th-bg: rgba(255, 255, 255, 0.07);
+  --row-hover: rgba(255, 255, 255, 0.06);
+  --row-border: rgba(148, 163, 184, 0.14);
+  --modal-backdrop: rgba(2, 6, 23, 0.62);
+  --modal-surface: rgba(16, 26, 48, 0.84);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --stat-num-grad: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+  --body-bg:
+    radial-gradient(circle at 14% 16%, rgba(37, 99, 235, 0.28), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(14, 165, 233, 0.22), transparent 42%),
+    radial-gradient(circle at 72% 84%, rgba(99, 102, 241, 0.22), transparent 46%),
+    radial-gradient(circle at 22% 86%, rgba(20, 184, 166, 0.16), transparent 42%),
+    linear-gradient(135deg, #060b16 0%, #0b1324 52%, #080e1c 100%);
+  --orb-1: radial-gradient(circle, rgba(59, 130, 246, 0.26), rgba(37, 99, 235, 0.04));
+  --orb-2: radial-gradient(circle, rgba(56, 189, 248, 0.2), rgba(14, 165, 233, 0.03));
+  --grid-line: rgba(148, 163, 184, 0.14);
+  --track-bg: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Arial, sans-serif;
+  background: var(--body-bg);
+  color: var(--text-main);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  transition: background 0.45s var(--ease-liquid), color 0.3s ease;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(68px);
+  animation: liquidDrift 16s var(--ease-liquid) infinite alternate;
+  transition: background 0.5s ease;
+}
+
+body::before {
+  width: 440px;
+  height: 440px;
+  top: -110px;
+  left: 18%;
+  background: var(--orb-1);
+}
+
+body::after {
+  width: 500px;
+  height: 500px;
+  bottom: -140px;
+  right: 8%;
+  background: var(--orb-2);
+  animation-delay: -6s;
+}
+
+@keyframes liquidDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(-18px, 22px, 0) scale(0.97);
+  }
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar {
+  width: 256px;
+  background: var(--sidebar-glass);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  color: white;
+  padding: 28px 16px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--sidebar-border);
+  box-shadow:
+    12px 0 36px -12px rgba(2, 6, 23, 0.35),
+    inset -1px 0 0 rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  position: relative;
+  transition: background 0.35s var(--ease-liquid), border-color 0.35s ease;
+}
+
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.01) 38%, transparent 100%);
+  pointer-events: none;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.logo span {
+  background: linear-gradient(135deg, #93c5fd 0%, #38bdf8 55%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-bottom: 34px;
+  letter-spacing: 0.01em;
+  position: relative;
+}
+
+.nav {
+  position: relative;
+}
+
+.nav button {
+  width: 100%;
+  padding: 13px 15px;
+  margin-bottom: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  text-align: left;
+  background: transparent;
+  color: #e2e8f0;
+  font-weight: 500;
+  transition:
+    transform 0.28s var(--ease-liquid),
+    background 0.28s var(--ease-liquid),
+    border-color 0.28s var(--ease-liquid),
+    box-shadow 0.28s var(--ease-liquid),
+    color 0.22s ease;
+}
+
+.nav button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+.nav button.active {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.86), rgba(37, 99, 235, 0.94));
+  border-color: rgba(191, 219, 254, 0.55);
+  color: white;
+  font-weight: 600;
+  box-shadow:
+    0 10px 24px -6px rgba(37, 99, 235, 0.55),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.65);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+header {
+  background: var(--header-bg);
+  backdrop-filter: var(--blur-main);
+  -webkit-backdrop-filter: var(--blur-main);
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow:
+    0 8px 28px -10px rgba(2, 6, 23, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  transition: background 0.35s var(--ease-liquid), border-color 0.35s ease;
+}
+
+header h2 {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.date-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--header-chip-bg);
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+header label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+header input {
+  padding: 7px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: 9px;
+  background: var(--control-bg);
+  color: var(--text-main);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--header-chip-bg);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow:
+    0 8px 20px -8px rgba(2, 6, 23, 0.2),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.25s var(--ease-liquid),
+    background 0.25s var(--ease-liquid),
+    border-color 0.25s var(--ease-liquid),
+    box-shadow 0.25s var(--ease-liquid);
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1.5px);
+  background: var(--glass-bg-strong);
+  box-shadow:
+    0 12px 24px -8px rgba(37, 99, 235, 0.3),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.65);
+}
+
+.theme-toggle:active {
+  transform: scale(0.97);
+}
+
+.content {
+  padding: 28px;
+  max-width: 1450px;
+  margin: auto;
+}
+
+.content section {
+  animation: glassFadeIn 0.36s var(--ease-liquid);
+}
+
+@keyframes glassFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.welcome h2 {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.welcome p {
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-size: 14.5px;
+}
+
+/* Interactive Dashboard Filter Strip & Analytics Grid */
+.dash-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--glass-bg-subtle);
+  backdrop-filter: var(--blur-main);
+  -webkit-backdrop-filter: var(--blur-main);
+  border: 1px solid var(--glass-border-soft);
+  box-shadow:
+    0 10px 26px -12px rgba(2, 6, 23, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.dash-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-filter-group label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dash-filter-group select,
+.dash-filter-group input[type="date"] {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.dash-reset-btn {
+  margin-left: auto;
+  padding: 8px 14px;
+  border-radius: 11px;
+  border: 1px solid var(--glass-border);
+  background: var(--header-chip-bg);
+  color: var(--text-main);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform 0.2s var(--ease-liquid), background 0.2s ease;
+}
+
+.dash-reset-btn:hover {
+  transform: translateY(-1px);
+  background: var(--glass-bg-strong);
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.widget-card {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-main);
+  -webkit-backdrop-filter: var(--blur-main);
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 0.32s var(--ease-liquid),
+    box-shadow 0.32s var(--ease-liquid),
+    background 0.32s var(--ease-liquid),
+    border-color 0.32s var(--ease-liquid);
+  overflow: hidden;
+}
+
+.widget-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  pointer-events: none;
+}
+
+.widget-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.widget-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.widget-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.donut-wrap {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
+.donut-svg {
+  width: 176px;
+  height: 176px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.donut-ring {
+  fill: none;
+  stroke-width: 22;
+  transition: stroke-dashoffset 0.55s var(--ease-liquid), stroke-width 0.2s ease, opacity 0.2s ease;
+  cursor: pointer;
+}
+
+.donut-ring:hover {
+  stroke-width: 25;
+  opacity: 0.92;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.donut-center strong {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text-main);
+}
+
+.donut-center span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.legend-list {
+  flex: 1;
+  min-width: 185px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 13px;
+  text-align: left;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-liquid);
+}
+
+.legend-item.interactive {
+  cursor: pointer;
+}
+
+.legend-item.interactive:hover,
+.legend-item.active {
+  background: var(--glass-bg-subtle);
+  border-color: var(--glass-border-soft);
+  transform: translateX(2px);
+}
+
+.legend-item.active {
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.legend-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horizontal Stacked Alarm/Stock Bars */
+.alarm-table-head {
+  display: grid;
+  grid-template-columns: 145px 1fr 68px 54px;
+  gap: 12px;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--row-border);
+  margin-bottom: 12px;
+}
+
+.alarm-row {
+  display: grid;
+  grid-template-columns: 145px 1fr 68px 54px;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 6px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+.alarm-row:hover {
+  background: var(--row-hover);
+}
+
+.alarm-prop-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stacked-bar-track {
+  height: 11px;
+  border-radius: 999px;
+  background: var(--track-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+}
+
+.stacked-seg {
+  height: 100%;
+  transition: width 0.45s var(--ease-liquid);
+  cursor: pointer;
+}
+
+.stacked-seg:hover {
+  filter: brightness(1.12);
+}
+
+.alarm-num {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.alarm-total {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stacked-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stacked-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Grouped Vertical Activity Bar Chart */
+.activity-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.activity-svg {
+  width: 100%;
+  min-width: 420px;
+  height: 215px;
+  display: block;
+}
+
+.activity-grid-line {
+  stroke: var(--grid-line);
+  stroke-width: 1;
+}
+
+.activity-axis-text {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.activity-bar {
+  rx: 2;
+  transition: height 0.45s var(--ease-liquid), y 0.45s var(--ease-liquid), opacity 0.2s ease;
+  cursor: pointer;
+}
+
+.activity-bar:hover {
+  opacity: 0.85;
+}
+
+.activity-legend {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.activity-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* Floating Chart Tooltip */
+.chart-tooltip {
+  position: fixed;
+  pointer-events: none;
+  z-index: 40;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 12px 28px -8px rgba(2, 6, 23, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: none;
+  white-space: nowrap;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.stat,
+.panel,
+.equipment-card {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur-main);
+  -webkit-backdrop-filter: var(--blur-main);
+  padding: 22px;
+  border-radius: 20px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition:
+    transform 0.32s var(--ease-liquid),
+    box-shadow 0.32s var(--ease-liquid),
+    background 0.32s var(--ease-liquid),
+    border-color 0.32s var(--ease-liquid);
+  overflow: hidden;
+}
+
+.stat::before,
+.panel::before,
+.equipment-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  pointer-events: none;
+}
+
+.stat:hover,
+.equipment-card:hover {
+  transform: translateY(-4px);
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+.stat p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stat h2 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-top: 12px;
+  background: var(--stat-num-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.stat small {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.panel {
+  margin-bottom: 22px;
+  overflow-x: auto;
+}
+
+.panel-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.panel h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.clear-filter-link {
+  border: 1px solid var(--glass-border);
+  background: var(--header-chip-bg);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--glass-bg-subtle);
+  backdrop-filter: var(--blur-main);
+  -webkit-backdrop-filter: var(--blur-main);
+  border: 1px solid var(--glass-border-soft);
+  box-shadow:
+    0 10px 26px -12px rgba(2, 6, 23, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+input,
+select {
+  padding: 10px 13px;
+  border: 1px solid var(--control-border);
+  border-radius: 11px;
+  background: var(--control-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text-main);
+  max-width: 100%;
+  box-shadow:
+    inset 0 1px 2px rgba(2, 6, 23, 0.08),
+    0 2px 6px rgba(2, 6, 23, 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  background: var(--control-focus-bg);
+  border-color: rgba(96, 165, 250, 0.8);
+  box-shadow:
+    0 0 0 3px rgba(59, 130, 246, 0.24),
+    inset 0 1px 2px rgba(2, 6, 23, 0.06);
+}
+
+body.dark-glass select option {
+  background: #0f172a;
+  color: #f1f5f9;
+}
+
+.toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-main);
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.toolbar input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.toolbar input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.equipment-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.equipment-media {
+  position: relative;
+  width: 100%;
+  height: 146px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--glass-border-soft);
+  background:
+    radial-gradient(circle at 25% 20%, rgba(96, 165, 250, 0.22), transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.16), transparent 65%),
+    var(--glass-bg-subtle);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equipment-thumb {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.36s var(--ease-liquid), opacity 0.25s ease;
+}
+
+.equipment-card:hover .equipment-thumb {
+  transform: scale(1.04);
+}
+
+.equipment-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.equipment-fallback-code {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--header-chip-bg);
+  border: 1px solid var(--glass-border-soft);
+  color: var(--text-main);
+}
+
+.equipment-fallback-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.equipment-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.equipment-card p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 5px 0;
+}
+
+.equipment-card .btn {
+  margin-top: auto;
+  padding-top: 10px;
+  align-self: flex-start;
+}
+
+.btn {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 10px 16px;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.92), rgba(29, 78, 216, 0.96));
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow:
+    0 8px 18px -6px rgba(37, 99, 235, 0.45),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.65);
+  transition:
+    transform 0.22s var(--ease-liquid),
+    box-shadow 0.22s var(--ease-liquid),
+    filter 0.2s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 12px 22px -6px rgba(37, 99, 235, 0.58),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.8);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn:disabled {
+  background: linear-gradient(135deg, rgba(148, 163, 184, 0.65), rgba(100, 116, 139, 0.65));
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.green {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.92), rgba(21, 128, 61, 0.96));
+  box-shadow:
+    0 8px 18px -6px rgba(22, 163, 74, 0.42),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.65);
+}
+
+.red {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.92), rgba(185, 28, 28, 0.96));
+  box-shadow:
+    0 8px 18px -6px rgba(220, 38, 38, 0.42),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.65);
+}
+
+.gray {
+  background: linear-gradient(135deg, rgba(100, 116, 139, 0.9), rgba(71, 85, 105, 0.95));
+}
+
+.yellow {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(180, 83, 9, 0.96));
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: rgba(219, 234, 254, 0.78);
+  color: #1d4ed8;
+  border: 1px solid rgba(147, 197, 253, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  align-self: flex-start;
+}
+
+.badge.Pending {
+  background: rgba(254, 243, 199, 0.82);
+  color: #92400e;
+  border-color: rgba(252, 211, 77, 0.75);
+}
+
+.badge.Approved {
+  background: rgba(219, 234, 254, 0.82);
+  color: #1d4ed8;
+  border-color: rgba(147, 197, 253, 0.75);
+}
+
+.badge.Returned {
+  background: rgba(220, 252, 231, 0.82);
+  color: #166534;
+  border-color: rgba(134, 239, 172, 0.75);
+}
+
+.badge.Rejected,
+.badge.Cancelled,
+.badge.Overdue {
+  background: rgba(254, 226, 226, 0.84);
+  color: #991b1b;
+  border-color: rgba(252, 165, 165, 0.78);
+}
+
+body.dark-glass .badge {
+  background: rgba(37, 99, 235, 0.25);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+body.dark-glass .badge.Pending {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.38);
+}
+
+body.dark-glass .badge.Approved {
+  background: rgba(59, 130, 246, 0.25);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+body.dark-glass .badge.Returned {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.38);
+}
+
+body.dark-glass .badge.Rejected,
+body.dark-glass .badge.Cancelled,
+body.dark-glass .badge.Overdue {
+  background: rgba(239, 68, 68, 0.24);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 750px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--row-border);
+  font-size: 13px;
+}
+
+th {
+  background: var(--th-bg);
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+th:first-child {
+  border-top-left-radius: 10px;
+}
+
+th:last-child {
+  border-top-right-radius: 10px;
+}
+
+tbody tr {
+  transition: background 0.2s ease;
+}
+
+tbody tr:hover td {
+  background: var(--row-hover);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.field input,
+.field select {
+  width: 100%;
+}
+
+.full {
+  grid-column: 1/-1;
+}
+
+.actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 28px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+#fineTotal {
+  font-size: 32px;
+  font-weight: 800;
+  background: var(--stat-num-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--modal-backdrop);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 25;
+  animation: backdropFade 0.24s ease;
+}
+
+@keyframes backdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  background: var(--modal-surface);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow:
+    0 30px 70px -15px rgba(2, 6, 23, 0.45),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.18);
+  animation: modalPop 0.3s var(--ease-liquid);
+  overflow: hidden;
+}
+
+.modal-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  pointer-events: none;
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.modal-header h3 {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.modal-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--control-bg);
+  color: var(--text-main);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease-liquid), background 0.2s ease;
+}
+
+.modal-close:hover {
+  transform: scale(1.06);
+  background: var(--control-focus-bg);
+}
+
+.modal-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+#toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  padding: 14px 22px;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 14px;
+  box-shadow:
+    0 18px 36px -10px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.45);
+  display: none;
+  z-index: 30;
+  max-width: 90%;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width:1050px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:1000px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media(max-width:650px) {
+  .layout {
+    display: block;
+  }
+  .sidebar {
+    width: 100%;
+    padding: 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+  .logo {
+    font-size: 22px;
+  }
+  .subtitle {
+    margin-bottom: 12px;
+  }
+  .nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  .nav button {
+    white-space: nowrap;
+    width: auto;
+    margin: 0;
+    padding: 10px 13px;
+  }
+  .content {
+    padding: 16px;
+  }
+  header {
+    padding: 15px 16px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    gap: 10px;
+  }
+  .stat {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .stat h2 {
+    font-size: 23px;
+  }
+  .alarm-table-head,
+  .alarm-row {
+    grid-template-columns: 105px 1fr 56px 44px;
+    gap: 8px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .full {
+    grid-column: auto;
+  }
+  .modal-card {
+    padding: 20px;
+    border-radius: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">Lab<span>Kit</span></div>
+  <div class="subtitle">Laboratory Equipment Management</div>
+  <nav class="nav">
+    <button class="active" onclick="showPage('dashboard',this)">▦ Dashboard</button>
+    <button onclick="showPage('equipment',this)">▣ Equipment</button>
+    <button onclick="showPage('requests',this)">▤ My Requests</button>
+    <button onclick="showPage('desk',this)">⚙ Lab Desk</button>
+  </nav>
+</aside>
+
+<main class="main">
+<header>
+  <h2 id="pageTitle">Dashboard</h2>
+  <div class="header-controls">
+    <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark glass theme">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">Dark Glass</span>
+    </button>
+    <div class="date-pill">
+      <label for="today">Today:</label>
+      <input type="date" id="today">
+    </div>
+  </div>
+</header>
+
+<div class="content">
+
+<section id="dashboard">
+  <div class="welcome">
+    <div>
+      <h2>Welcome to LabKit 👋</h2>
+      <p>Manage your laboratory equipment and borrowing requests interactively.</p>
+    </div>
+  </div>
+
+  <!-- Interactive Dashboard Filters -->
+  <div class="dash-filters">
+    <div class="dash-filter-group">
+      <label for="dashCategoryFilter">Category</label>
+      <select id="dashCategoryFilter" onchange="renderDashboard()">
+        <option value="">All Categories</option>
+        <option>Microcontroller</option>
+        <option>Sensors</option>
+        <option>Measuring</option>
+        <option>Components</option>
+        <option>Electronics</option>
+      </select>
+    </div>
+
+    <div class="dash-filter-group">
+      <label for="dashStockFilter">Stock State</label>
+      <select id="dashStockFilter" onchange="renderDashboard()">
+        <option value="all">All Stock</option>
+        <option value="available">Available Only</option>
+        <option value="borrowed">In Use / Borrowed</option>
+      </select>
+    </div>
+
+    <div class="dash-filter-group">
+      <label for="dashDateFilter">Borrow Date</label>
+      <input type="date" id="dashDateFilter" onchange="renderDashboard()">
+    </div>
+
+    <button type="button" class="dash-reset-btn" onclick="resetDashboardFilters()">Reset Filters</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><p>Total Equipment</p><h2 id="total">0</h2><small>Registered units</small></div>
+    <div class="stat"><p>Available Units</p><h2 id="available">0</h2><small>Ready to borrow</small></div>
+    <div class="stat"><p>Pending Requests</p><h2 id="pending">0</h2><small>Awaiting approval</small></div>
+    <div class="stat"><p>Overdue Requests</p><h2 id="overdue">0</h2><small>Past return date</small></div>
+  </div>
+
+  <!-- Top Row: Request Status Donut + Equipment Availability Donut -->
+  <div class="dash-grid">
+    <div class="widget-card">
+      <div class="widget-header">
+        <h3>Request status</h3>
+        <span class="widget-tag" id="statusFilterHint">Click a status to filter</span>
+      </div>
+      <div id="requestStatusChart"></div>
+    </div>
+
+    <div class="widget-card">
+      <div class="widget-header">
+        <h3>Equipment availability</h3>
+        <span class="widget-tag">Current</span>
+      </div>
+      <div id="availabilityChart"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Top 5 Equipment Allocation Stacked Bars + Activity Log -->
+  <div class="dash-grid">
+    <div class="widget-card">
+      <div class="widget-header">
+        <h3>Top 5 equipment allocation</h3>
+        <span class="widget-tag">UNITS / TOTAL</span>
+      </div>
+      <div id="topEquipmentBars"></div>
+    </div>
+
+    <div class="widget-card">
+      <div class="widget-header">
+        <h3>Activity log</h3>
+        <span class="widget-tag" id="activityRangeLabel">Borrow timeline</span>
+      </div>
+      <div id="activityLogChart"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head-row">
+      <h3>Recent Requests</h3>
+      <button type="button" id="clearStatusFilterBtn" class="clear-filter-link hidden" onclick="setStatusFilter('')">
+        Clear status filter
+      </button>
+    </div>
+    <div id="recent"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Equipment Overview</h3>
+    <div id="overview"></div>
+  </div>
+</section>
+
+<section id="equipment" class="hidden">
+  <div class="toolbar">
+    <input id="search" placeholder="Search equipment..." oninput="renderEquipment()">
+    <select id="category" onchange="renderEquipment()">
+      <option value="">All Categories</option>
+      <option>Electronics</option>
+      <option>Microcontroller</option>
+      <option>Sensors</option>
+      <option>Measuring</option>
+      <option>Components</option>
+    </select>
+    <label><input type="checkbox" id="availableOnly" onchange="renderEquipment()"> Available only</label>
+  </div>
+  <div id="equipmentList" class="grid"></div>
+</section>
+
+<section id="requests" class="hidden">
+  <div class="panel">
+    <h3>My Borrowing Requests</h3>
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:15px">
+      Enter your name and roll number to view your requests.
+    </p>
+    <div class="toolbar">
+      <input id="studentFilter" placeholder="Student name">
+      <input id="rollFilter" placeholder="Roll number">
+      <button class="btn" onclick="renderRequests()">Search</button>
+    </div>
+    <div id="requestList"></div>
+  </div>
+</section>
+
+<section id="desk" class="hidden">
+  <div class="panel">
+    <h3>Laboratory Staff Desk</h3>
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:15px">
+      Review borrowing requests and manage equipment returns.
+    </p>
+    <div id="deskList"></div>
+  </div>
+  <div class="panel">
+    <h3>Fine Summary</h3>
+    <h2 id="fineTotal">₹0</h2>
+    <p style="color:var(--text-muted);margin-top:6px">Total accrued and finalized fines</p>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+
+<!-- Liquid Glass Borrow Modal -->
+<div id="borrowModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="borrowModalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <h3 id="borrowModalTitle">Request Equipment</h3>
+        <div class="modal-meta" id="borrowModalMeta"></div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeBorrowModal()" aria-label="Close modal">&times;</button>
+    </div>
+    <form id="borrowForm" onsubmit="submitBorrowModal(event)">
+      <div class="form-grid">
+        <div class="field">
+          <label for="borrowName">Student Name</label>
+          <input type="text" id="borrowName" placeholder="Enter student name">
+        </div>
+        <div class="field">
+          <label for="borrowRoll">Roll Number</label>
+          <input type="text" id="borrowRoll" placeholder="Enter roll number">
+        </div>
+        <div class="field full">
+          <label for="borrowQty">Quantity (maximum 2)</label>
+          <input type="number" id="borrowQty" min="1" max="2" step="1" value="1">
+        </div>
+        <div class="field">
+          <label for="borrowDate">Borrow Date</label>
+          <input type="date" id="borrowDate">
+        </div>
+        <div class="field">
+          <label for="borrowReturnDate">Return Date</label>
+          <input type="date" id="borrowReturnDate">
+        </div>
+        <div class="field full">
+          <p class="modal-hint">Borrow date cannot be before Today; return date must be 0 to 7 days after borrowing. Up to 3 active requests allowed per roll number.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn gray" onclick="closeBorrowModal()">Cancel</button>
+        <button type="submit" class="btn green">Submit Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="chartTooltip" class="chart-tooltip"></div>
+<div id="toast"></div>
+
+<script>
+const initialEquipment = [
+ {id:"EQ101",name:"Arduino Uno",category:"Microcontroller",total:10,available:10,image:"https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcSYGiYV3mLmxrQ6uk9zPBXX-QQRBy6iYfPHmkbMygFiwQ15TsUi8Rxz7pxDD7wGasOK3l-d50vveU53SG4"},
+ {id:"EQ102",name:"Arduino Mega",category:"Microcontroller",total:5,available:5,image:"https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcTOj1kwZ0FY91e1sCs-H_Vq3zmYKzktwMrO89AQp3sjorGChEpF8j9dSgdGTgbbFqkcosdDT0xoTq65rpc"},
+ {id:"EQ103",name:"ESP32",category:"Microcontroller",total:8,available:8,image:"https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcT9X_zqvVfetFwhJKTRI6ZwIhTuEY7M4wn1enA9VFMAl0vNAdQM7DIXKD4XXjIfwuHHX1byHX4Jm3DFPwI"},
+ {id:"EQ104",name:"Raspberry Pi",category:"Microcontroller",total:4,available:4,image:"https://encrypted-tbn1.gstatic.com/licensed-image?q=tbn:ANd9GcSR3MLtT-uTTOAND-HkTbrlbZ8z-OynTEWhwRQ82qyR0NddnZjJxfIMv9zk-tRuoEKcMNv0WgSuQOX5YkI"},
+ {id:"EQ105",name:"Ultrasonic Sensor",category:"Sensors",total:12,available:12,image:"https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcSTDVrTisU6RNP1Gvfay7xN_rAQVOdOL1Bjq95x5t_5AgIjryfYfYuvGEgAByNUFsoLp4A0cv_zE_LxQ9s"},
+ {id:"EQ106",name:"IR Sensor",category:"Sensors",total:10,available:10,image:"https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcRvsw353BkcSNZsopL2xOvmjVr1T_NL4cnSnsQE1fl04SpjzuJBmj3MzMCKDgzeS-mgHjICIDHYhEoCWdI"},
+ {id:"EQ107",name:"DHT11 Sensor",category:"Sensors",total:8,available:8,image:"https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcQKeFrYUNBM4yRGYaY-BPb_pMNHWdlU6bS8qm9GPFW2C86GK9cLFDq1vWxULOzM4bSWuG94kdHc2QQhtf8"},
+ {id:"EQ108",name:"Digital Multimeter",category:"Measuring",total:6,available:6,image:"https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcTLb3AI27lTYpxnXE9_JbI8pbJ7UBElR776U0M0Rr4vrONlGhes26G7EiHiiPOCdTFm6aJkUI7HU3JUXoU"},
+ {id:"EQ109",name:"Breadboard",category:"Components",total:15,available:15,image:"https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcQ6v4w-oyjEI0AGWPJ0IcoU6LQ4aHQQD_fhJoKeA5n3UOIc4-gqIyx4bM7-wfwjwPw6nYiu7SFpQvqUuN4"},
+ {id:"EQ110",name:"Jumper Wires",category:"Components",total:20,available:20,image:"https://encrypted-tbn2.gstatic.com/licensed-image?q=tbn:ANd9GcSqRwA469F_BWNt_OBr-rEiQpN5YgB5q2enWHJHvF2ppeCv9nekY5BkT_WKYiYd7mjf6qzOmPalydMQp8c"}
+];
+
+const load = (key,fallback) => {
+ try {
+  const value = localStorage.getItem(key);
+  return value ? JSON.parse(value) : fallback;
+ } catch {
+  return fallback;
+ }
+};
+
+const syncEquipmentWithDefaults = (savedList) => {
+ if (!Array.isArray(savedList)) return initialEquipment.map(item => ({ ...item }));
+ const baseById = new Map(initialEquipment.map(item => [item.id, item]));
+ return savedList.map(item => {
+  const base = baseById.get(item.id) || {};
+  return {
+   ...base,
+   ...item,
+   image: base.image || item.image || ""
+  };
+ });
+};
+
+let equipment = syncEquipmentWithDefaults(load("labkit_equipment",initialEquipment));
+let requests = load("labkit_requests",[]);
+let today = load("labkit_today",new Date().toISOString().slice(0,10));
+let darkGlass = load("labkit_theme",false);
+let pendingBorrowId = null;
+let selectedDashboardStatus = "";
+
+const save = () => {
+ localStorage.setItem("labkit_equipment",JSON.stringify(equipment));
+ localStorage.setItem("labkit_requests",JSON.stringify(requests));
+ localStorage.setItem("labkit_today",JSON.stringify(today));
+ localStorage.setItem("labkit_theme",JSON.stringify(darkGlass));
+};
+
+function applyTheme(){
+ document.body.classList.toggle("dark-glass",Boolean(darkGlass));
+ const icon=document.getElementById("themeIcon");
+ const label=document.getElementById("themeLabel");
+ if(darkGlass){
+  icon.textContent="☀️";
+  label.textContent="Light Glass";
+ }else{
+  icon.textContent="🌙";
+  label.textContent="Dark Glass";
+ }
+}
+
+function toggleTheme(){
+ darkGlass=!darkGlass;
+ applyTheme();
+ save();
+ notify(darkGlass?"Dark Liquid Glass enabled":"Light Liquid Glass enabled");
+}
+
+applyTheme();
+document.getElementById("today").value=today;
+
+document.getElementById("today").addEventListener("change",e=>{
+ if(!e.target.value)return;
+ today=e.target.value;
+ save();
+ refresh();
+ notify("Today's date updated");
+});
+
+function notify(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;
+ t.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.style.display="none",3000);
+}
+
+function showTooltip(e, text){
+ const tip = document.getElementById("chartTooltip");
+ tip.textContent = text;
+ tip.style.display = "block";
+ moveTooltip(e);
+}
+
+function moveTooltip(e){
+ const tip = document.getElementById("chartTooltip");
+ if(tip.style.display !== "block") return;
+ const pad = 14;
+ const x = Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + pad);
+ const y = Math.max(12, e.clientY - tip.offsetHeight - 8);
+ tip.style.left = x + "px";
+ tip.style.top = y + "px";
+}
+
+function hideTooltip(){
+ document.getElementById("chartTooltip").style.display = "none";
+}
+
+function daysBetween(a,b){
+ return Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400000);
+}
+
+function lateDays(r){
+ return Math.max(0,daysBetween(r.returnDate,today));
+}
+
+function fine(r){
+ if(r.status==="Returned")return r.finalFine||0;
+ if(r.status==="Approved")return lateDays(r)*10;
+ return 0;
+}
+
+function displayStatus(r){
+ if(r.status==="Approved" && lateDays(r)>0)return "Overdue";
+ return r.status;
+}
+
+function showPage(page,button){
+ hideTooltip();
+ document.querySelectorAll(".content section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ document.getElementById("pageTitle").textContent={
+  dashboard:"Dashboard",
+  equipment:"Equipment Catalog",
+  requests:"My Requests",
+  desk:"Lab Desk"
+ }[page];
+ refresh();
+}
+
+function resetDashboardFilters(){
+ document.getElementById("dashCategoryFilter").value = "";
+ document.getElementById("dashStockFilter").value = "all";
+ document.getElementById("dashDateFilter").value = "";
+ selectedDashboardStatus = "";
+ renderDashboard();
+}
+
+function setStatusFilter(status){
+ selectedDashboardStatus = selectedDashboardStatus === status ? "" : status;
+ renderDashboard();
+}
+
+function buildDonutMarkup(segments, centerValue, centerLabel, clickableStatus){
+ const radius = 64;
+ const circumference = 2 * Math.PI * radius;
+ const total = segments.reduce((sum, s) => sum + s.value, 0);
+
+ if(total === 0){
+  return `
+   <div class="donut-layout">
+    <div class="donut-wrap">
+     <svg class="donut-svg" viewBox="0 0 176 176">
+      <circle cx="88" cy="88" r="${radius}" fill="none" stroke="var(--track-bg)" stroke-width="22"></circle>
+     </svg>
+     <div class="donut-center">
+      <strong>0</strong>
+      <span>${centerLabel}</span>
+     </div>
+    </div>
+    <div class="legend-list">
+     ${segments.map(s=>`
+      <div class="legend-item">
+       <div class="legend-left">
+        <span class="legend-dot" style="background:${s.color}"></span>
+        <span>${s.label}</span>
+       </div>
+       <span class="legend-val">0</span>
+      </div>`).join("")}
+    </div>
+   </div>`;
+ }
+
+ let offsetAcc = 0;
+ const circles = segments
+  .filter(s => s.value > 0)
+  .map(s => {
+   const segLen = (s.value / total) * circumference;
+   const dashArray = `${segLen.toFixed(2)} ${circumference.toFixed(2)}`;
+   const dashOffset = (-offsetAcc).toFixed(2);
+   offsetAcc += segLen;
+   const statusAttr = clickableStatus ? `onclick="setStatusFilter('${s.statusKey || s.label}')"` : "";
+   return `
+    <circle
+     class="donut-ring"
+     cx="88" cy="88" r="${radius}"
+     stroke="${s.color}"
+     stroke-dasharray="${dashArray}"
+     stroke-dashoffset="${dashOffset}"
+     ${statusAttr}
+     onmouseenter="showTooltip(event, '${s.label}: ${s.value} (${Math.round((s.value/total)*100)}%)')"
+     onmousemove="moveTooltip(event)"
+     onmouseleave="hideTooltip()"
+    ></circle>`;
+  }).join("");
+
+ const legendHtml = segments.map(s => {
+  const key = s.statusKey || s.label;
+  const isActive = clickableStatus && selectedDashboardStatus === key;
+  const clickAttr = clickableStatus ? `onclick="setStatusFilter('${key}')"` : "";
+  return `
+   <button type="button" class="legend-item ${clickableStatus ? "interactive" : ""} ${isActive ? "active" : ""}" ${clickAttr}>
+    <div class="legend-left">
+     <span class="legend-dot" style="background:${s.color}"></span>
+     <span>${s.label}</span>
+    </div>
+    <span class="legend-val">${s.value}</span>
+   </button>`;
+ }).join("");
+
+ return `
+  <div class="donut-layout">
+   <div class="donut-wrap">
+    <svg class="donut-svg" viewBox="0 0 176 176">
+     <circle cx="88" cy="88" r="${radius}" fill="none" stroke="var(--track-bg)" stroke-width="22"></circle>
+     ${circles}
+    </svg>
+    <div class="donut-center">
+     <strong>${centerValue}</strong>
+     <span>${centerLabel}</span>
+    </div>
+   </div>
+   <div class="legend-list">${legendHtml}</div>
+  </div>`;
+}
+
+function renderDashboard(){
+ const catFilter = document.getElementById("dashCategoryFilter").value;
+ const stockFilter = document.getElementById("dashStockFilter").value;
+ const dateFilter = document.getElementById("dashDateFilter").value;
+
+ const filteredEq = equipment.filter(e => {
+  if(catFilter && e.category !== catFilter) return false;
+  if(stockFilter === "available" && e.available <= 0) return false;
+  if(stockFilter === "borrowed" && e.available >= e.total) return false;
+  return true;
+ });
+
+ const eqIdSet = new Set(filteredEq.map(e => e.id));
+ const filteredReqs = requests.filter(r => {
+  if((catFilter || stockFilter !== "all") && !eqIdSet.has(r.equipmentId)) return false;
+  if(dateFilter && r.borrowDate !== dateFilter) return false;
+  return true;
+ });
+
+ document.getElementById("total").textContent = filteredEq.reduce((s,e)=>s+e.total,0);
+ document.getElementById("available").textContent = filteredEq.reduce((s,e)=>s+e.available,0);
+ document.getElementById("pending").textContent = filteredReqs.filter(r=>r.status==="Pending").length;
+ document.getElementById("overdue").textContent = filteredReqs.filter(r=>r.status==="Approved"&&lateDays(r)>0).length;
+
+ // 1. Request Status Donut
+ const statusCounts = {
+  Pending: 0,
+  Approved: 0,
+  Overdue: 0,
+  Returned: 0,
+  Rejected: 0,
+  Cancelled: 0
+ };
+ filteredReqs.forEach(r => {
+  const ds = displayStatus(r);
+  if(statusCounts[ds] !== undefined) statusCounts[ds] += 1;
+ });
+
+ const statusSegments = [
+  {label:"Pending", statusKey:"Pending", value:statusCounts.Pending, color:"#f59e0b"},
+  {label:"Approved", statusKey:"Approved", value:statusCounts.Approved, color:"#3b82f6"},
+  {label:"Overdue", statusKey:"Overdue", value:statusCounts.Overdue, color:"#ef4444"},
+  {label:"Returned", statusKey:"Returned", value:statusCounts.Returned, color:"#22c55e"},
+  {label:"Rejected", statusKey:"Rejected", value:statusCounts.Rejected, color:"#8b5cf6"},
+  {label:"Cancelled", statusKey:"Cancelled", value:statusCounts.Cancelled, color:"#94a3b8"}
+ ];
+
+ document.getElementById("statusFilterHint").textContent = selectedDashboardStatus
+  ? `Filtered: ${selectedDashboardStatus}`
+  : "Click a status to filter";
+
+ document.getElementById("requestStatusChart").innerHTML = buildDonutMarkup(
+  statusSegments,
+  filteredReqs.length,
+  "Requests",
+  true
+ );
+
+ // 2. Equipment Availability Donut
+ const availUnits = filteredEq.reduce((s,e)=>s+e.available,0);
+ const totalUnits = filteredEq.reduce((s,e)=>s+e.total,0);
+ const borrowedUnits = Math.max(0, totalUnits - availUnits);
+ const pendingUnits = filteredReqs
+  .filter(r => r.status === "Pending")
+  .reduce((s,r) => s + (r.quantity || 1), 0);
+
+ const availSegments = [
+  {label:"Available", value:availUnits, color:"#22c55e"},
+  {label:"In Use / Borrowed", value:borrowedUnits, color:"#3b82f6"},
+  {label:"Pending Hold", value:pendingUnits, color:"#f97316"}
+ ];
+
+ document.getElementById("availabilityChart").innerHTML = buildDonutMarkup(
+  availSegments,
+  totalUnits,
+  "Total Units",
+  false
+ );
+
+ // 3. Top 5 Equipment Allocation Stacked Bars
+ const top5 = [...filteredEq]
+  .map(e => {
+   const pendingQty = filteredReqs
+    .filter(r => r.equipmentId === e.id && r.status === "Pending")
+    .reduce((s,r) => s + (r.quantity || 1), 0);
+   const borrowedQty = Math.max(0, e.total - e.available);
+   const activeAlloc = borrowedQty + pendingQty;
+   return {
+    name: e.name,
+    total: e.total,
+    available: e.available,
+    borrowed: borrowedQty,
+    pending: pendingQty,
+    activeAlloc
+   };
+  })
+  .sort((a,b) => b.activeAlloc - a.activeAlloc || b.total - a.total)
+  .slice(0, 5);
+
+ document.getElementById("topEquipmentBars").innerHTML = top5.length
+  ? `
+   <div class="alarm-table-head">
+    <span>Equipment</span>
+    <span>Allocation</span>
+    <span style="text-align:right">In / Hold</span>
+    <span style="text-align:right">Total</span>
+   </div>
+   ${top5.map(item => {
+    const denom = Math.max(1, item.total);
+    const bPct = Math.min(100, (item.borrowed / denom) * 100);
+    const pPct = Math.min(100 - bPct, (item.pending / denom) * 100);
+    const aPct = Math.max(0, 100 - bPct - pPct);
+    return `
+     <div class="alarm-row">
+      <div class="alarm-prop-name" title="${item.name}">${item.name}</div>
+      <div class="stacked-bar-track">
+       <div class="stacked-seg" style="width:${bPct}%;background:#ef4444"
+        onmouseenter="showTooltip(event, '${item.name} — Borrowed: ${item.borrowed}')"
+        onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"></div>
+       <div class="stacked-seg" style="width:${pPct}%;background:#f97316"
+        onmouseenter="showTooltip(event, '${item.name} — Pending Hold: ${item.pending}')"
+        onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"></div>
+       <div class="stacked-seg" style="width:${aPct}%;background:#eab308"
+        onmouseenter="showTooltip(event, '${item.name} — Available: ${item.available}')"
+        onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"></div>
+      </div>
+      <div class="alarm-num">${item.borrowed + item.pending}</div>
+      <div class="alarm-total">${item.total}</div>
+     </div>`;
+   }).join("")}
+   <div class="stacked-legend">
+    <span><i class="legend-dot" style="background:#ef4444"></i>Borrowed</span>
+    <span><i class="legend-dot" style="background:#f97316"></i>Pending Hold</span>
+    <span><i class="legend-dot" style="background:#eab308"></i>Available</span>
+   </div>`
+  : '<div class="empty">No equipment matches the selected filter.</div>';
+
+ // 4. Activity Log Grouped Vertical Bar Chart
+ const dateBuckets = [...new Set(filteredReqs.map(r => r.borrowDate))].sort().slice(-6);
+ const bucketsToRender = dateBuckets.length ? dateBuckets : [today];
+ document.getElementById("activityRangeLabel").textContent = `${bucketsToRender.length} date(s)`;
+
+ const seriesData = bucketsToRender.map(d => {
+  const dayReqs = filteredReqs.filter(r => r.borrowDate === d);
+  const pend = dayReqs.filter(r => r.status === "Pending").length;
+  const activeOrDone = dayReqs.filter(r => ["Approved","Returned"].includes(r.status)).length;
+  return { label: d.slice(5), fullDate: d, pend, activeOrDone };
+ });
+
+ const maxVal = Math.max(4, ...seriesData.flatMap(s => [s.pend, s.activeOrDone]));
+ const yTicks = [0, Math.ceil(maxVal * 0.25), Math.ceil(maxVal * 0.5), Math.ceil(maxVal * 0.75), maxVal];
+ const svgW = 520;
+ const svgH = 185;
+ const padL = 32;
+ const padR = 14;
+ const padT = 14;
+ const padB = 28;
+ const plotW = svgW - padL - padR;
+ const plotH = svgH - padT - padB;
+ const groupW = plotW / Math.max(1, seriesData.length);
+ const barW = Math.min(18, Math.max(8, groupW * 0.24));
+
+ const gridSvg = yTicks.map(tick => {
+  const y = padT + plotH - (tick / maxVal) * plotH;
+  return `
+   <line class="activity-grid-line" x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}"></line>
+   <text class="activity-axis-text" x="${padL - 8}" y="${y + 4}" text-anchor="end">${tick}</text>`;
+ }).join("");
+
+ const barsSvg = seriesData.map((s, idx) => {
+  const cx = padL + idx * groupW + groupW / 2;
+  const h1 = (s.pend / maxVal) * plotH;
+  const h2 = (s.activeOrDone / maxVal) * plotH;
+  const y1 = padT + plotH - h1;
+  const y2 = padT + plotH - h2;
+  return `
+   <rect class="activity-bar" x="${(cx - barW - 2).toFixed(1)}" y="${y1.toFixed(1)}" width="${barW}" height="${Math.max(0,h1).toFixed(1)}" fill="#0f172a"
+    onmouseenter="showTooltip(event, '${s.fullDate} — Pending: ${s.pend}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"></rect>
+   <rect class="activity-bar" x="${(cx + 2).toFixed(1)}" y="${y2.toFixed(1)}" width="${barW}" height="${Math.max(0,h2).toFixed(1)}" fill="#3b82f6"
+    onmouseenter="showTooltip(event, '${s.fullDate} — Approved/Returned: ${s.activeOrDone}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"></rect>
+   <text class="activity-axis-text" x="${cx.toFixed(1)}" y="${svgH - 8}" text-anchor="middle">${s.label}</text>`;
+ }).join("");
+
+ document.getElementById("activityLogChart").innerHTML = `
+  <div class="activity-svg-wrap">
+   <svg class="activity-svg" viewBox="0 0 ${svgW} ${svgH}">
+    ${gridSvg}
+    ${barsSvg}
+   </svg>
+  </div>
+  <div class="activity-legend">
+   <span><i class="legend-dot" style="background:#0f172a"></i>Pending Requests</span>
+   <span><i class="legend-dot" style="background:#3b82f6"></i>Approved / Returned</span>
+  </div>`;
+
+ // 5. Recent Requests (with optional status cross-filter)
+ const clearBtn = document.getElementById("clearStatusFilterBtn");
+ if(selectedDashboardStatus){
+  clearBtn.classList.remove("hidden");
+ }else{
+  clearBtn.classList.add("hidden");
+ }
+
+ const recentSource = filteredReqs.filter(r =>
+  !selectedDashboardStatus || displayStatus(r) === selectedDashboardStatus
+ );
+
+ document.getElementById("recent").innerHTML = recentSource.length
+  ? `<table><tr><th>Request ID</th><th>Student</th><th>Item</th><th>Borrow Date</th><th>Status</th></tr>
+   ${recentSource.slice(-5).reverse().map(r=>`<tr><td>${r.id}</td><td>${r.name}</td><td>${r.item}</td><td>${r.borrowDate}</td><td><span class="badge ${displayStatus(r)}">${displayStatus(r)}</span></td></tr>`).join("")}</table>`
+  : `<div class="empty">${selectedDashboardStatus ? `No ${selectedDashboardStatus} requests found.` : "No requests yet."}</div>`;
+
+ // 6. Equipment Overview Table
+ document.getElementById("overview").innerHTML = filteredEq.length
+  ? `<table><tr><th>Equipment</th><th>Category</th><th>Available</th></tr>
+   ${filteredEq.map(e=>`<tr><td>${e.name}</td><td>${e.category}</td><td>${e.available}/${e.total}</td></tr>`).join("")}
+   </table>`
+  : '<div class="empty">No equipment matches the selected filters.</div>';
+}
+
+function renderEquipment(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const cat=document.getElementById("category").value;
+ const only=document.getElementById("availableOnly").checked;
+
+ const list=equipment.filter(e=>
+  e.name.toLowerCase().includes(q)&&
+  (!cat||e.category===cat)&&
+  (!only||e.available>0)
+ );
+
+ document.getElementById("equipmentList").innerHTML=list.map(e=>`
+ <div class="equipment-card">
+  <span class="badge">${e.category}</span>
+  <div class="equipment-media" style="margin-top:12px">
+   ${e.image?`<img class="equipment-thumb" src="${e.image}" alt="${e.name}" loading="lazy" onerror="this.remove()">`:""}
+   <div class="equipment-fallback">
+    <span class="equipment-fallback-code">${e.id}</span>
+    <span class="equipment-fallback-label">${e.category}</span>
+   </div>
+  </div>
+  <h3>${e.name}</h3>
+  <p>Equipment ID: ${e.id}</p>
+  <p>Available: <b>${e.available}/${e.total}</b></p>
+  <p>${e.available===0?'<span style="color:#f87171">Out of Stock</span>':'<span style="color:#34d399">Available</span>'}</p>
+  <button class="btn" ${e.available===0?"disabled":""} onclick="borrow('${e.id}')">Request Equipment</button>
+ </div>`).join("")||'<div class="empty">No equipment found.</div>';
+}
+
+function closeBorrowModal(){
+ pendingBorrowId=null;
+ document.getElementById("borrowModal").classList.add("hidden");
+}
+
+function borrow(id){
+ const e=equipment.find(x=>x.id===id);
+ if(!e||e.available===0)return;
+
+ pendingBorrowId=id;
+ document.getElementById("borrowModalTitle").textContent="Request "+e.name;
+ document.getElementById("borrowModalMeta").textContent=`${e.id} • ${e.category} • ${e.available}/${e.total} available`;
+ document.getElementById("borrowName").value="";
+ document.getElementById("borrowRoll").value="";
+ document.getElementById("borrowQty").value="1";
+ document.getElementById("borrowDate").value=today;
+ document.getElementById("borrowReturnDate").value="";
+ document.getElementById("borrowModal").classList.remove("hidden");
+ setTimeout(()=>document.getElementById("borrowName").focus(),40);
+}
+
+function submitBorrowModal(event){
+ event.preventDefault();
+ const id=pendingBorrowId;
+ const e=equipment.find(x=>x.id===id);
+ if(!e||e.available===0){
+  closeBorrowModal();
+  return;
+ }
+
+ const name=document.getElementById("borrowName").value;
+ if(!name||!name.trim())return notify("Student name is required.");
+
+ const roll=document.getElementById("borrowRoll").value;
+ if(!roll||!roll.trim())return notify("Roll number is required.");
+
+ const qty=Number(document.getElementById("borrowQty").value);
+ if(!Number.isInteger(qty)||qty<1||qty>2)return notify("Quantity must be between 1 and 2.");
+ if(qty>e.available)return notify("Not enough stock available.");
+
+ const borrowDate=document.getElementById("borrowDate").value;
+ if(!borrowDate)return notify("Enter valid dates.");
+ const returnDate=document.getElementById("borrowReturnDate").value;
+ if(!returnDate)return notify("Enter valid dates.");
+
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(borrowDate)||!Number.isFinite(Date.parse(borrowDate+"T00:00:00Z"))||
+ !/^\d{4}-\d{2}-\d{2}$/.test(returnDate)||!Number.isFinite(Date.parse(returnDate+"T00:00:00Z")))
+ return notify("Enter valid dates.");
+
+ if(daysBetween(today,borrowDate)<0)return notify("Borrow date cannot be in the past.");
+ const span=daysBetween(borrowDate,returnDate);
+ if(span<0||span>7)return notify("Return date must be 0 to 7 days after borrowing.");
+
+ const key=roll.trim().toLowerCase();
+ const active=requests.filter(r=>r.roll.toLowerCase()===key&&["Pending","Approved"].includes(r.status));
+ if(active.length>=3)return notify("Maximum 3 active requests allowed.");
+ if(active.some(r=>r.equipmentId===id))return notify("You already have an active request for this item.");
+
+ const request={
+  id:"REQ-"+Date.now(),
+  name:name.trim(),
+  roll:roll.trim(),
+  equipmentId:id,
+  item:e.name,
+  quantity:qty,
+  borrowDate,
+  returnDate,
+  status:"Pending",
+  finalFine:0
+ };
+
+ requests.push(request);
+ save();
+ refresh();
+ closeBorrowModal();
+ notify("Borrow request submitted successfully!");
+}
+
+document.getElementById("borrowModal").addEventListener("click",e=>{
+ if(e.target.id==="borrowModal")closeBorrowModal();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!document.getElementById("borrowModal").classList.contains("hidden")){
+  closeBorrowModal();
+ }
+});
+
+function renderRequests(){
+ const name=document.getElementById("studentFilter").value.trim().toLowerCase();
+ const roll=document.getElementById("rollFilter").value.trim().toLowerCase();
+
+ const list=requests.filter(r=>
+  (!name||r.name.toLowerCase().includes(name))&&
+  (!roll||r.roll.toLowerCase()===roll)
+ );
+
+ document.getElementById("requestList").innerHTML=list.length?
+ `<table><tr><th>ID</th><th>Equipment</th><th>Quantity</th><th>Dates</th><th>Status</th><th>Fine</th><th>Action</th></tr>
+ ${list.map(r=>`<tr>
+ <td>${r.id}</td><td>${r.item}</td><td>${r.quantity}</td>
+ <td>${r.borrowDate} → ${r.returnDate}</td>
+ <td><span class="badge ${displayStatus(r)}">${displayStatus(r)}</span></td>
+ <td>₹${fine(r)}</td>
+ <td>${r.status==="Pending"?`<button class="btn red" onclick="cancelRequest('${r.id}')">Cancel</button>`:"—"}</td>
+ </tr>`).join("")}</table>`
+ :'<div class="empty">No matching requests found.</div>';
+}
+
+function cancelRequest(id){
+ const r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="Pending")return notify("Only pending requests can be cancelled.");
+ r.status="Cancelled";
+ save();
+ refresh();
+ notify("Request cancelled.");
+}
+
+function renderDesk(){
+ document.getElementById("deskList").innerHTML=requests.length?
+ `<table><tr><th>Request</th><th>Student</th><th>Equipment</th><th>Qty</th><th>Status</th><th>Fine</th><th>Actions</th></tr>
+ ${requests.map(r=>`
+ <tr>
+ <td>${r.id}</td><td>${r.name}<br>${r.roll}</td><td>${r.item}</td>
+ <td>${r.quantity}</td>
+ <td><span class="badge ${displayStatus(r)}">${displayStatus(r)}</span></td>
+ <td>₹${fine(r)}</td>
+ <td><div class="actions">
+ ${r.status==="Pending"?`
+ <button class="btn green" onclick="approve('${r.id}')">Approve</button>
+ <button class="btn red" onclick="reject('${r.id}')">Reject</button>`:""}
+ ${r.status==="Approved"?`
+ <button class="btn green" onclick="returnItem('${r.id}')">Return</button>`:""}
+ </div></td>
+ </tr>`).join("")}</table>`
+ :'<div class="empty">No requests available.</div>';
+
+ document.getElementById("fineTotal").textContent="₹"+requests.reduce((s,r)=>s+fine(r),0);
+}
+
+function approve(id){
+ const r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="Pending")return notify("Only pending requests can be approved.");
+
+ const e=equipment.find(x=>x.id===r.equipmentId);
+ if(!e||e.available<r.quantity)return notify("Insufficient stock. Cannot approve.");
+
+ e.available-=r.quantity;
+ r.status="Approved";
+ save();
+ refresh();
+ notify("Request approved and stock updated.");
+}
+
+function reject(id){
+ const r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="Pending")return notify("Only pending requests can be rejected.");
+ r.status="Rejected";
+ save();
+ refresh();
+ notify("Request rejected.");
+}
+
+function returnItem(id){
+ const r=requests.find(x=>x.id===id);
+ if(!r||r.status!=="Approved")return notify("Only approved requests can be returned.");
+
+ const e=equipment.find(x=>x.id===r.equipmentId);
+ if(!e)return notify("Equipment not found.");
+
+ e.available=Math.min(e.total,e.available+r.quantity);
+ r.finalFine=lateDays(r)*10;
+ r.status="Returned";
+ r.returnedDate=today;
+ save();
+ refresh();
+ notify("Equipment returned. Final fine: ₹"+r.finalFine);
+}
+
+function refresh(){
+ renderDashboard();
+ renderEquipment();
+ renderRequests();
+ renderDesk();
+}
+
+save();
+refresh();
+</script>
+</body>
+</html>
